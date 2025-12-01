@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="StarReport.Api/StarReport.Api.csproj" />
+  <Project Path="StarReport.Shared/StarReport.Shared.csproj" />
+  <Project Path="StarReport.Worker/StarReport.Worker.csproj" />
+</Solution>

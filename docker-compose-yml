@@ -1,0 +1,80 @@
+services:
+  # --- INFRAESTRUTURA ---
+
+  # 1. Message Broker (RabbitMQ)
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: star-report-rabbitmq
+    ports:
+      - "5672:5672"   # Porta usada pelos apps .NET para enviar/receber msg
+      - "15672:15672" # Painel de Gestão (Acesse em http://localhost:15672)
+    environment:
+      RABBITMQ_DEFAULT_USER: "guest"
+      RABBITMQ_DEFAULT_PASS: "guest"
+    networks:
+      - star-network
+
+  # 2. Banco de Dados (SQL Server)
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: star-report-db
+    environment:
+      SA_PASSWORD: "Password123!" # Troque por uma senha forte
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    networks:
+      - star-network
+
+  # --- APLICAÇÕES .NET 9 ---
+
+  # 3. API (Produtor)
+  api:
+    build:
+      context: .
+      dockerfile: src/StarReport.Api/Dockerfile
+    container_name: star-report-api
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=db;Database=StarReportDb;User Id=sa;Password=Password123!;TrustServerCertificate=True;
+      - RabbitMq__Host=rabbitmq
+    ports:
+      - "5000:8080" # .NET 8+ usa a porta 8080 dentro do container
+    depends_on:
+      - rabbitmq
+      - db
+    networks:
+      - star-network
+
+  # 4. Worker (Consumidor de Processamento Pesado)
+  worker:
+    build:
+      context: .
+      dockerfile: src/StarReport.Worker/Dockerfile
+    container_name: star-report-worker
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=db;Database=StarReportDb;User Id=sa;Password=Password123!;TrustServerCertificate=True;
+      - RabbitMq__Host=rabbitmq
+    depends_on:
+      - rabbitmq
+      - db
+    networks:
+      - star-network
+
+  # --- FRONTEND ---
+
+  # 5. React (Web App)
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: star-report-web
+    ports:
+      - "3000:80" # Acessar via http://localhost:3000
+    depends_on:
+      - api
+    networks:
+      - star-network
+
+networks:
+  star-network:
+    driver: bridge
