@@ -32,7 +32,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: src/StarReport.Api/Dockerfile
+      dockerfile: ./src/StarReport/StarReport.Api/Dockerfile
     container_name: star-report-api
     environment:
       - ConnectionStrings__DefaultConnection=Server=db;Database=StarReportDb;User Id=sa;Password=Password123!;TrustServerCertificate=True;
@@ -49,7 +49,7 @@ services:
   worker:
     build:
       context: .
-      dockerfile: src/StarReport.Worker/Dockerfile
+      dockerfile: ./src/StarReport/StarReport.Worker/Dockerfile
     container_name: star-report-worker
     environment:
       - ConnectionStrings__DefaultConnection=Server=db;Database=StarReportDb;User Id=sa;Password=Password123!;TrustServerCertificate=True;
