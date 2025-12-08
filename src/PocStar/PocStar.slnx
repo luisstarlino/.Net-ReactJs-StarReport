@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="PocStar.Application/PocStar.Application.csproj" />
+  <Project Path="pocstar.client/pocstar.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="PocStar.Domain/PocStar.Domain.csproj" />
+  <Project Path="PocStar.Infra/PocStar.Infra.csproj" />
+  <Project Path="PocStar.Server/PocStar.Server.csproj" />
+</Solution>

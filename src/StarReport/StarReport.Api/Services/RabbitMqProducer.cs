@@ -13,8 +13,12 @@ namespace StarReport.Api.Services
 
         public RabbitMqProducer(IConfiguration configuration)
         {
-            _hostname = _configuration["RabbitMq:Host"] ?? "localhost";
-            _configuration = configuration;
+            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+
+            var host = _configuration["RabbitMq:Host"];
+            _hostname = string.IsNullOrEmpty(host) ? "localhost" : host;
+
+            Console.WriteLine($"[RabbitMQ Config] Host definido como: {_hostname}");
         }
 
         public async void SendMessage<T>(T message)

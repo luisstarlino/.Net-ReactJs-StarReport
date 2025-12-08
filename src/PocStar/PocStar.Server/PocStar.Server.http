@@ -1,0 +1,6 @@
+@PocStar.Server_HostAddress = http://localhost:5215
+
+GET {{PocStar.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
